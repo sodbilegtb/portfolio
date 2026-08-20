@@ -1,0 +1,29 @@
+locals {
+  # Ohne eigene Domain läuft die Seite einfach unter der CloudFront-URL.
+  use_custom_domain = var.domain_name != ""
+}
+
+module "site" {
+  source = "./modules/static-site"
+
+  providers = {
+    aws           = aws
+    aws.us_east_1 = aws.us_east_1
+  }
+
+  project_name              = var.project_name
+  domain_name               = var.domain_name
+  subject_alternative_names = var.subject_alternative_names
+  route53_zone_id           = var.route53_zone_id
+  price_class               = var.price_class
+}
+
+module "deploy_role" {
+  source = "./modules/github-oidc"
+
+  project_name            = var.project_name
+  github_repository       = var.github_repository
+  github_branch           = var.github_branch
+  bucket_arn              = module.site.bucket_arn
+  cloudfront_distribution_arn = module.site.distribution_arn
+}

@@ -1,0 +1,15 @@
+# Kopieren nach terraform.tfvars und anpassen.
+# terraform.tfvars ist in .gitignore und landet nicht im Repository.
+
+aws_region        = "eu-central-1"
+project_name      = "sodbileg-portfolio"
+github_repository = "sodbilegtb/portfolio"
+github_branch     = "main"
+
+# --- Eigene Domain (optional) --------------------------------------------
+# Ohne diese drei Werte läuft die Seite unter der CloudFront-URL.
+# Die Hosted Zone muss vorher in Route 53 existieren.
+#
+# domain_name               = "sodbileg.dev"
+# subject_alternative_names = ["www.sodbileg.dev"]
+# route53_zone_id           = "Z1234567890ABC"

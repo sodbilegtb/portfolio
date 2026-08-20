@@ -1,0 +1,81 @@
+@import "tailwindcss";
+
+/* Dark Mode über die Klasse .dark am <html>-Element statt über die
+   Systemeinstellung — sonst könnte der Nutzer nicht umschalten. */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Die Farbwerte liegen als CSS-Variablen vor, damit .dark sie überschreiben
+   kann. @theme inline macht sie als Tailwind-Klassen verfügbar:
+   bg-bg, text-fg, border-line, text-accent, … */
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-soft: var(--soft);
+  --color-fg: var(--fg);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-accent: var(--accent);
+  --color-accent-fg: var(--accent-fg);
+  --color-accent-soft: var(--accent-soft);
+
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+}
+
+:root {
+  --bg: #fbfbfa;
+  --surface: #ffffff;
+  --soft: #f2f2ef;
+  --fg: #121211;
+  --muted: #6d6d66;
+  --line: #e6e6e0;
+  --accent: #0f766e;
+  --accent-fg: #ffffff;
+  --accent-soft: rgb(15 118 110 / 0.09);
+}
+
+.dark {
+  --bg: #0b0c0b;
+  --surface: #121412;
+  --soft: #171a17;
+  --fg: #f1f2ee;
+  --muted: #95968e;
+  --line: #242724;
+  --accent: #2dd4bf;
+  --accent-fg: #06201d;
+  --accent-soft: rgb(45 212 191 / 0.12);
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5.5rem;
+}
+
+body {
+  background: var(--bg);
+  color: var(--fg);
+  -webkit-font-smoothing: antialiased;
+  transition: background-color 0.3s ease, color 0.3s ease;
+}
+
+/* Nutzer, die reduzierte Bewegung eingestellt haben, bekommen keine
+   Scroll-Animationen und kein Smooth-Scrolling. */
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Sichtbarer Fokusring für Tastaturnutzer. */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+::selection {
+  background: var(--accent);
+  color: var(--accent-fg);
+}

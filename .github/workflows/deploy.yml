@@ -1,0 +1,80 @@
+name: Deploy to AWS
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch: # erlaubt manuelles Auslösen im GitHub-UI
+
+# Läuft nie zweimal gleichzeitig; ein neuer Push bricht den laufenden Job ab.
+concurrency:
+  group: deploy-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  id-token: write # nötig, damit GitHub ein OIDC-Token ausstellen darf
+
+jobs:
+  deploy:
+    name: Build und Deploy
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    steps:
+      - name: Repository auschecken
+        uses: actions/checkout@v4
+
+      - name: Node einrichten
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Abhängigkeiten installieren
+        run: npm ci
+
+      - name: Typen prüfen
+        run: npx tsc --noEmit
+
+      - name: Statische Seite bauen
+        run: npm run build # legt ./out an (output: "export")
+
+      # Tauscht das GitHub-OIDC-Token gegen temporäre AWS-Credentials.
+      # Im Repository liegt kein einziger dauerhafter Access Key.
+      - name: Bei AWS anmelden
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: ${{ secrets.AWS_REGION }}
+          role-session-name: github-deploy-${{ github.run_id }}
+
+      # Zwei Durchläufe, weil die Dateien unterschiedlich lang gecacht werden.
+      - name: Dateien nach S3 hochladen
+        env:
+          BUCKET: ${{ secrets.AWS_S3_BUCKET }}
+        run: |
+          # 1) Assets mit Hash im Dateinamen: ein Jahr Cache, unveränderlich.
+          aws s3 sync ./out "s3://$BUCKET" --delete \
+            --exclude "*" --include "_next/static/*" \
+            --cache-control "public, max-age=31536000, immutable"
+
+          # 2) Alles Übrige (HTML, sitemap, robots): nie cachen, sonst sehen
+          #    Besucher nach einem Deploy noch die alte Seite.
+          aws s3 sync ./out "s3://$BUCKET" --delete \
+            --exclude "_next/static/*" \
+            --cache-control "public, max-age=0, must-revalidate"
+
+      - name: CloudFront-Cache leeren
+        env:
+          DISTRIBUTION_ID: ${{ secrets.AWS_CLOUDFRONT_DISTRIBUTION_ID }}
+        run: |
+          ID=$(aws cloudfront create-invalidation \
+            --distribution-id "$DISTRIBUTION_ID" \
+            --paths "/*" \
+            --query 'Invalidation.Id' --output text)
+          echo "Invalidation $ID gestartet"
+          aws cloudfront wait invalidation-completed \
+            --distribution-id "$DISTRIBUTION_ID" --id "$ID"
+
+      - name: Zusammenfassung
+        run: echo "Deployment abgeschlossen — Commit ${GITHUB_SHA::7}" >> "$GITHUB_STEP_SUMMARY"
