@@ -9,8 +9,33 @@ terraform {
 }
 
 locals {
-  use_custom_domain = var.domain_name != ""
-  all_domains       = local.use_custom_domain ? concat([var.domain_name], var.subject_alternative_names) : []
+  has_domain = var.domain_name != ""
+
+  # Zone entweder selbst angelegt oder von aussen hereingereicht.
+  zone_id = var.create_hosted_zone && local.has_domain ? aws_route53_zone.site[0].zone_id : var.route53_zone_id
+
+  # Zertifikat, Aliase und DNS-Records entstehen erst in Schritt 2 —
+  # vorher zeigen die Nameserver der Domain noch nicht auf Route 53.
+  attach = var.attach_domain && local.has_domain
+
+  all_domains = local.attach ? concat([var.domain_name], var.subject_alternative_names) : []
+}
+
+# ---------------------------------------------------------------------------
+#  Route 53 Hosted Zone. Kostet 0,50 USD im Monat.
+#  Nach dem ersten Apply stehen die vier Nameserver im Output und muessen
+#  beim Registrar (Namecheap) als Custom DNS eingetragen werden.
+# ---------------------------------------------------------------------------
+resource "aws_route53_zone" "site" {
+  count = var.create_hosted_zone && local.has_domain ? 1 : 0
+  name  = var.domain_name
+
+  # Ohne diesen Schutz wuerde ein versehentliches destroy die Zone loeschen —
+  # eine neue Zone bekommt andere Nameserver, und die Domain waere offline,
+  # bis sie beim Registrar erneut umgestellt ist.
+  lifecycle {
+    prevent_destroy = true
+  }
 }
 
 # S3-Bucketnamen müssen weltweit eindeutig sein. Die Account-ID als Suffix
@@ -193,10 +218,10 @@ resource "aws_cloudfront_distribution" "site" {
 
   viewer_certificate {
     # Ohne eigene Domain nutzt CloudFront sein Standardzertifikat.
-    cloudfront_default_certificate = local.use_custom_domain ? null : true
-    acm_certificate_arn            = local.use_custom_domain ? aws_acm_certificate_validation.site[0].certificate_arn : null
-    ssl_support_method             = local.use_custom_domain ? "sni-only" : null
-    minimum_protocol_version       = local.use_custom_domain ? "TLSv1.2_2021" : null
+    cloudfront_default_certificate = local.attach ? null : true
+    acm_certificate_arn            = local.attach ? aws_acm_certificate_validation.site[0].certificate_arn : null
+    ssl_support_method             = local.attach ? "sni-only" : null
+    minimum_protocol_version       = local.attach ? "TLSv1.2_2021" : null
   }
 }
 
@@ -233,7 +258,7 @@ resource "aws_s3_bucket_policy" "site" {
 # ---------------------------------------------------------------------------
 
 resource "aws_acm_certificate" "site" {
-  count    = local.use_custom_domain ? 1 : 0
+  count    = local.attach ? 1 : 0
   provider = aws.us_east_1
 
   domain_name               = var.domain_name
@@ -247,7 +272,7 @@ resource "aws_acm_certificate" "site" {
 
 # Für jede Domain im Zertifikat einen CNAME zur Validierung anlegen.
 resource "aws_route53_record" "validation" {
-  for_each = local.use_custom_domain ? {
+  for_each = local.attach ? {
     for o in aws_acm_certificate.site[0].domain_validation_options : o.domain_name => {
       name   = o.resource_record_name
       record = o.resource_record_value
@@ -255,7 +280,7 @@ resource "aws_route53_record" "validation" {
     }
   } : {}
 
-  zone_id         = var.route53_zone_id
+  zone_id         = local.zone_id
   name            = each.value.name
   type            = each.value.type
   records         = [each.value.record]
@@ -264,7 +289,7 @@ resource "aws_route53_record" "validation" {
 }
 
 resource "aws_acm_certificate_validation" "site" {
-  count    = local.use_custom_domain ? 1 : 0
+  count    = local.attach ? 1 : 0
   provider = aws.us_east_1
 
   certificate_arn         = aws_acm_certificate.site[0].arn
@@ -275,7 +300,7 @@ resource "aws_acm_certificate_validation" "site" {
 resource "aws_route53_record" "ipv4" {
   for_each = toset(local.all_domains)
 
-  zone_id = var.route53_zone_id
+  zone_id = local.zone_id
   name    = each.value
   type    = "A"
 
@@ -289,7 +314,7 @@ resource "aws_route53_record" "ipv4" {
 resource "aws_route53_record" "ipv6" {
   for_each = toset(local.all_domains)
 
-  zone_id = var.route53_zone_id
+  zone_id = local.zone_id
   name    = each.value
   type    = "AAAA"
 

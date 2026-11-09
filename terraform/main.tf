@@ -1,6 +1,6 @@
 locals {
-  # Ohne eigene Domain läuft die Seite einfach unter der CloudFront-URL.
-  use_custom_domain = var.domain_name != ""
+  # Die Domain ist erst dann wirklich aktiv, wenn Schritt 2 gelaufen ist.
+  domain_live = var.attach_domain && var.domain_name != ""
 }
 
 module "site" {
@@ -14,7 +14,9 @@ module "site" {
   project_name              = var.project_name
   domain_name               = var.domain_name
   subject_alternative_names = var.subject_alternative_names
+  create_hosted_zone        = var.create_hosted_zone
   route53_zone_id           = var.route53_zone_id
+  attach_domain             = var.attach_domain
   price_class               = var.price_class
 }
 

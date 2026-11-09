@@ -48,13 +48,15 @@ export function Contact({ t }: { t: Copy }) {
               <LinkedinIcon size={16} />
               LinkedIn
             </a>
-            <a
-              href={profile.resume}
-              className="inline-flex items-center gap-2.5 rounded-[11px] border border-line bg-surface px-5 py-2.5 text-[14.5px] font-semibold transition-all hover:-translate-y-0.5 hover:border-muted"
-            >
-              <Download size={16} />
-              {t.contact.resume}
-            </a>
+            {profile.resume && (
+              <a
+                href={profile.resume}
+                className="inline-flex items-center gap-2.5 rounded-[11px] border border-line bg-surface px-5 py-2.5 text-[14.5px] font-semibold transition-all hover:-translate-y-0.5 hover:border-muted"
+              >
+                <Download size={16} />
+                {t.contact.resume}
+              </a>
+            )}
           </div>
         </Reveal>
       </div>

@@ -3,6 +3,7 @@ import {
   BookOpen,
   Calendar,
   Globe,
+  Layers,
   Mic,
   Package,
   Zap,
@@ -18,6 +19,7 @@ const icons = {
   book: BookOpen,
   globe: Globe,
   zap: Zap,
+  layers: Layers,
 } as const;
 
 function Card({ p, t, lang }: { p: Project; t: Copy; lang: Lang }) {

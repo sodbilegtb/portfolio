@@ -18,7 +18,11 @@ export function Experience({ t, lang }: { t: Copy; lang: Lang }) {
         />
         {timeline.map((item, i) => (
           <Reveal key={i} delay={i * 0.06}>
-            <div className="relative pb-9 last:pb-0">
+            {/* last:pb-0 funktioniert hier nicht: jedes Element ist einziges
+                Kind seines Animations-Wrappers und damit immer :last-child. */}
+            <div
+              className={`relative ${i === timeline.length - 1 ? "" : "pb-9"}`}
+            >
               <span
                 aria-hidden
                 className={`absolute top-[7px] -left-[26px] h-[11px] w-[11px] rounded-full border-2 ${

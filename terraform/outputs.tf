@@ -20,5 +20,14 @@ output "deploy_role_arn" {
 
 output "site_url" {
   description = "Adresse, unter der die Seite erreichbar ist."
-  value       = local.use_custom_domain ? "https://${var.domain_name}" : "https://${module.site.distribution_domain_name}"
+  value       = local.domain_live ? "https://${var.domain_name}" : "https://${module.site.distribution_domain_name}"
+}
+
+output "nameservers" {
+  description = "Schritt 1: diese vier Werte bei Namecheap unter Custom DNS eintragen."
+  value       = module.site.nameservers
+}
+
+output "hosted_zone_id" {
+  value = module.site.hosted_zone_id
 }

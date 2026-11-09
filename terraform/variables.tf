@@ -22,10 +22,22 @@ variable "subject_alternative_names" {
   default     = []
 }
 
+variable "create_hosted_zone" {
+  description = "true legt die Route-53-Hosted-Zone selbst an (Schritt 1 des Domain-Setups)."
+  type        = bool
+  default     = false
+}
+
 variable "route53_zone_id" {
-  description = "ID der bestehenden Route-53-Hosted-Zone. Nur nötig, wenn domain_name gesetzt ist."
+  description = "ID einer bereits bestehenden Hosted Zone. Nur nötig, wenn create_hosted_zone = false ist."
   type        = string
   default     = ""
+}
+
+variable "attach_domain" {
+  description = "Schritt 2: Zertifikat, CloudFront-Aliase und DNS-Records anlegen. Erst auf true setzen, wenn die Nameserver beim Registrar auf Route 53 zeigen."
+  type        = bool
+  default     = false
 }
 
 variable "github_repository" {

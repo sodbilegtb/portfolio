@@ -10,13 +10,14 @@ terraform {
     }
   }
 
-  # Erst nach `terraform -chdir=bootstrap apply` einkommentieren und
-  # danach `terraform init -migrate-state` ausführen.
-  # backend "s3" {
-  #   bucket       = "sodbileg-tfstate"   # Ausgabe von bootstrap
-  #   key          = "portfolio/terraform.tfstate"
-  #   region       = "eu-central-1"
-  #   encrypt      = true
-  #   use_lockfile = true
-  # }
+  # Der State liegt in S3, nicht lokal: versioniert, verschlüsselt und nicht
+  # an diesen Rechner gebunden. use_lockfile sperrt ihn über eine Lock-Datei
+  # im selben Bucket — eine DynamoDB-Tabelle braucht es dafür nicht mehr.
+  backend "s3" {
+    bucket       = "sodbileg-tfstate"
+    key          = "portfolio/terraform.tfstate"
+    region       = "eu-central-1"
+    encrypt      = true
+    use_lockfile = true
+  }
 }

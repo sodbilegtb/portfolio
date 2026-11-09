@@ -41,14 +41,17 @@ export function Nav({ lang, t }: { lang: Lang; t: Copy }) {
       style={{ backgroundColor: "color-mix(in srgb, var(--bg) 82%, transparent)" }}
     >
       <div className="mx-auto flex h-[66px] max-w-[1080px] items-center justify-between gap-5 px-6">
-        <a href="#top" className="flex items-center text-[17px] font-bold tracking-tight">
+        <a
+          href="#top"
+          className="flex shrink-0 items-center whitespace-nowrap text-[17px] font-bold tracking-tight"
+        >
           {profile.name}
           <span className="mb-px ml-[3px] inline-block h-[7px] w-[7px] rounded-full bg-accent" />
         </a>
 
-        <nav className="hidden gap-[26px] text-[14.5px] font-medium text-muted md:flex">
+        <nav className="hidden gap-[26px] text-[14.5px] font-medium text-muted lg:flex">
           {links.map((l) => (
-            <a key={l.href} href={l.href} className="group relative transition-colors hover:text-fg">
+            <a key={l.href} href={l.href} className="group relative whitespace-nowrap transition-colors hover:text-fg">
               {l.label}
               <span className="absolute -bottom-1 left-0 h-[1.5px] w-0 bg-accent transition-all duration-300 group-hover:w-full" />
             </a>
@@ -64,7 +67,7 @@ export function Nav({ lang, t }: { lang: Lang; t: Copy }) {
             aria-expanded={open}
             aria-controls="mobile-menu"
             aria-label={t.nav.menuLabel}
-            className="flex h-[34px] w-[34px] cursor-pointer items-center justify-center rounded-[9px] border border-line bg-surface text-muted transition-colors hover:text-fg md:hidden"
+            className="flex h-[34px] w-[34px] cursor-pointer items-center justify-center rounded-[9px] border border-line bg-surface text-muted transition-colors hover:text-fg lg:hidden"
           >
             {open ? <X size={16} /> : <Menu size={16} />}
           </button>
@@ -75,7 +78,7 @@ export function Nav({ lang, t }: { lang: Lang; t: Copy }) {
       <nav
         id="mobile-menu"
         hidden={!open}
-        className="border-t border-line bg-bg md:hidden"
+        className="border-t border-line bg-bg lg:hidden"
       >
         <ul className="mx-auto max-w-[1080px] px-6 py-2">
           {links.map((l) => (
