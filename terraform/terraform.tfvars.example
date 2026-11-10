@@ -6,6 +6,10 @@ project_name      = "sodbileg-portfolio"
 github_repository = "sodbilegtb/portfolio"
 github_branch     = "main"
 
+# Das Repo nutzt immutable OIDC-Subjects. Wert aus:
+#   gh api repos/sodbilegtb/portfolio/actions/oidc/customization/sub
+github_oidc_subject_prefix = "repo:sodbilegtb@103003356/portfolio@1340768737"
+
 # --- Eigene Domain (optional) --------------------------------------------
 # Ohne diese drei Werte läuft die Seite unter der CloudFront-URL.
 # Die Hosted Zone muss vorher in Route 53 existieren.
