@@ -12,6 +12,12 @@ variable "github_branch" {
   default = "main"
 }
 
+variable "github_oidc_subject_prefix" {
+  description = "Präfix des immutable sub-Claims, z. B. repo:owner@123/repo@456. null = nur klassisches Format."
+  type        = string
+  default     = null
+}
+
 variable "bucket_arn" {
   type = string
 }

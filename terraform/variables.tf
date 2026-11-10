@@ -51,6 +51,12 @@ variable "github_branch" {
   default     = "main"
 }
 
+variable "github_oidc_subject_prefix" {
+  description = "Präfix des immutable OIDC-sub-Claims (repo:owner@<id>/repo@<id>). Ermitteln mit: gh api repos/<owner>/<repo>/actions/oidc/customization/sub"
+  type        = string
+  default     = null
+}
+
 variable "price_class" {
   description = "CloudFront-Preisklasse. PriceClass_100 deckt Europa und Nordamerika ab und ist am günstigsten."
   type        = string

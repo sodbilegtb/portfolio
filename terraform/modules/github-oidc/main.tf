@@ -26,6 +26,20 @@ resource "aws_iam_openid_connect_provider" "github" {
   thumbprint_list = ["6938fd4d98bab03faadb97b34396831e3780aea1"]
 }
 
+# GitHub stellt den sub-Claim in zwei Formaten aus:
+#   klassisch:  repo:owner/repo:ref:refs/heads/main
+#   immutable:  repo:owner@<owner-id>/repo@<repo-id>:ref:refs/heads/main
+# Das immutable Format ist an die numerischen IDs gebunden und übersteht
+# Umbenennungen, ohne dass ein fremdes Repo mit gleichem Namen die Rolle
+# übernehmen kann. Den Präfix liefert:
+#   gh api repos/<owner>/<repo>/actions/oidc/customization/sub
+locals {
+  allowed_subjects = compact([
+    "repo:${var.github_repository}:ref:refs/heads/${var.github_branch}",
+    var.github_oidc_subject_prefix == null ? null : "${var.github_oidc_subject_prefix}:ref:refs/heads/${var.github_branch}",
+  ])
+}
+
 data "aws_iam_policy_document" "assume_role" {
   statement {
     effect  = "Allow"
@@ -47,15 +61,15 @@ data "aws_iam_policy_document" "assume_role" {
     condition {
       test     = "StringEquals"
       variable = "token.actions.githubusercontent.com:sub"
-      values   = ["repo:${var.github_repository}:ref:refs/heads/${var.github_branch}"]
+      values   = local.allowed_subjects
     }
   }
 }
 
 resource "aws_iam_role" "deploy" {
-  name               = "${var.project_name}-github-deploy"
-  description        = "Deployment-Rolle für GitHub Actions (${var.github_repository})"
-  assume_role_policy = data.aws_iam_policy_document.assume_role.json
+  name                 = "${var.project_name}-github-deploy"
+  description          = "Deployment-Rolle für GitHub Actions (${var.github_repository})"
+  assume_role_policy   = data.aws_iam_policy_document.assume_role.json
   max_session_duration = 3600
 }
 

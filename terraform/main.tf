@@ -23,9 +23,10 @@ module "site" {
 module "deploy_role" {
   source = "./modules/github-oidc"
 
-  project_name            = var.project_name
-  github_repository       = var.github_repository
-  github_branch           = var.github_branch
-  bucket_arn              = module.site.bucket_arn
+  project_name                = var.project_name
+  github_repository           = var.github_repository
+  github_branch               = var.github_branch
+  github_oidc_subject_prefix  = var.github_oidc_subject_prefix
+  bucket_arn                  = module.site.bucket_arn
   cloudfront_distribution_arn = module.site.distribution_arn
 }
